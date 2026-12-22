@@ -1,0 +1,27 @@
+[build-system]
+requires = ["cmake>=3.15", "pybind11>=2.10", "setuptools>=60", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hydrogen_gui"
+version = "0.1.0"
+description = "A lightweight native Windows GUI framework with a simple C++ API and Python bindings."
+readme = "README.md"
+requires-python = ">=3.8"
+authors = [{ name = "Hydrogen project" }]
+license = { text = "Apache-2.0" }
+classifiers = [
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: C++",
+    "Programming Language :: Python :: 3",
+    "Operating System :: Microsoft :: Windows",
+    "Topic :: Software Development :: User Interfaces",
+]
+
+[project.scripts]
+
+[tool.setuptools]
+packages = ["hydrogen_gui"]
+
+[tool.setuptools.package-data]
+hydrogen_gui = ["*.pyd", "py.typed"]

@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Examples | Hydrogen</title><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/styles.css"></head><body><div class="noise"></div><header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">H<span>₂</span></span><span>HYDROGEN</span></a><button class="menu-toggle">☰</button><nav class="nav"><a href="index.html">Overview</a><a href="docs.html">Documentation</a><a href="api.html">API reference</a><a class="active" href="examples.html">Examples</a><a href="roadmap.html">Roadmap</a></nav><a class="nav-cta" href="https://github.com/SpirisDev/Hydrogen" target="_blank">GitHub ↗</a></header><main class="wrap inner-page"><div class="eyebrow">HYDROGEN / EXAMPLES</div><h1 class="page-title">Small programs.<br><span>Native foundations.</span></h1><p class="page-intro">Explore the shape of a Hydrogen application with short examples based on the public API and repository demos.</p>
+<div class="example-list">
+<article class="example-card"><div class="example-info"><span class="card-kicker">PYTHON / 01</span><h2>Hello window</h2><p>Create a native window and run the application event loop.</p><span class="tag tested">Core flow</span></div><div class="code-window"><div class="code-title"><span>hello_window.py</span><button class="copy-code" data-copy="import hydrogen_gui as hg&#10;app = hg.App()&#10;window = hg.Window(&quot;Hello Hydrogen&quot;, 800, 600)&#10;app.run(window)">COPY</button></div><pre><code><span class="code-purple">import</span> hydrogen_gui <span class="code-purple">as</span> hg
+
+app = hg.App()
+window = hg.Window(<span class="code-green">"Hello Hydrogen"</span>, <span class="code-orange">800</span>, <span class="code-orange">600</span>)
+app.run(window)</code></pre></div></article>
+<article class="example-card"><div class="example-info"><span class="card-kicker">PYTHON / 02</span><h2>Button interaction</h2><p>Connect a button click to a native message box.</p><span class="tag tested">Event callback</span></div><div class="code-window"><div class="code-title"><span>button.py</span><button class="copy-code" data-copy="import hydrogen_gui as hg&#10;app = hg.App()&#10;window = hg.Window(&quot;Button demo&quot;, 640, 420)&#10;button = hg.Button(&quot;Click me&quot;)&#10;button.on_click(lambda: hg.MessageBox.show(&quot;Hydrogen&quot;, &quot;It works!&quot;))&#10;window.add(button)&#10;app.run(window)">COPY</button></div><pre><code><span class="code-purple">import</span> hydrogen_gui <span class="code-purple">as</span> hg
+
+app = hg.App()
+window = hg.Window(<span class="code-green">"Button demo"</span>, <span class="code-orange">640</span>, <span class="code-orange">420</span>)
+button = hg.Button(<span class="code-green">"Click me"</span>)
+button.on_click(<span class="code-purple">lambda</span>: hg.MessageBox.show(
+    <span class="code-green">"Hydrogen"</span>, <span class="code-green">"It works!"</span>
+))
+window.add(button)
+app.run(window)</code></pre></div></article>
+<article class="example-card"><div class="example-info"><span class="card-kicker">C++ / 03</span><h2>C++ application</h2><p>Use the native C++ interface to create a window and control.</p><span class="tag tested">C++20</span></div><div class="code-window"><div class="code-title"><span>main.cpp</span><button class="copy-code" data-copy="#include &lt;hydrogen/hydrogen.hpp&gt;&#10;int main() {&#10; hydrogen::App app;&#10; hydrogen::Window window(&quot;C++ Demo&quot;, 800, 600);&#10; hydrogen::Button button(&quot;Launch&quot;);&#10; window.add(button);&#10; return app.run(window);&#10;}">COPY</button></div><pre><code><span class="code-purple">#include</span> &lt;hydrogen/hydrogen.hpp&gt;
+
+<span class="code-purple">int</span> main() {
+    hydrogen::App app;
+    hydrogen::Window window(<span class="code-green">"C++ Demo"</span>, <span class="code-orange">800</span>, <span class="code-orange">600</span>);
+    hydrogen::Button button(<span class="code-green">"Launch"</span>);
+    window.add(button);
+    <span class="code-purple">return</span> app.run(window);
+}</code></pre></div></article>
+<article class="example-card"><div class="example-info"><span class="card-kicker">PYTHON / 04</span><h2>Widget collection</h2><p>The repository demo brings several native controls into one window.</p><span class="tag partial">Illustrative</span></div><div class="code-window"><div class="code-title"><span>widget_ideas.py</span><span class="code-label">API SKETCH</span></div><pre><code><span class="code-purple">import</span> hydrogen_gui <span class="code-purple">as</span> hg
+
+app = hg.App()
+window = hg.Window(<span class="code-green">"Controls"</span>, <span class="code-orange">800</span>, <span class="code-orange">600</span>)
+
+title = hg.Label(<span class="code-green">"Settings"</span>)
+toggle = hg.Checkbox(<span class="code-green">"Enable feature"</span>)
+name = hg.TextInput()
+quality = hg.ComboBox()
+progress = hg.ProgressBar()
+
+<span class="code-comment"># Add and arrange controls using the current API.</span>
+app.run(window)</code></pre></div></article>
+</div><div class="callout"><b>Examples are starting points</b><p>Check the repository's <code>examples/</code> and <code>tests/</code> directories for the exact examples shipped with the current source. Some APIs are still evolving.</p><a class="text-link" href="https://github.com/SpirisDev/Hydrogen/tree/main/examples">Browse repository examples ↗</a></div></main><footer class="footer wrap"><a class="brand" href="index.html"><span class="brand-mark">H<span>₂</span></span><span>HYDROGEN</span></a><span>Learn by building</span><span><a href="docs.html">Get started</a></span></footer><script src="assets/app.js"></script></body></html>
