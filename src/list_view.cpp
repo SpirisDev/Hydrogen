@@ -24,10 +24,16 @@ ListView::~ListView() = default;
 
 void ListView::add_column(const std::string& title) {
     columns_.push_back(title);
+    if (native_handle() && parent()) {
+        parent()->recreate_control(*this);
+    }
 }
 
 void ListView::add_item(const Item& item) {
     items_.push_back(item);
+    if (native_handle() && parent()) {
+        parent()->recreate_control(*this);
+    }
 }
 
 const ListView::Item& ListView::item(int index) const {
@@ -43,6 +49,9 @@ void ListView::set_selected(int index) {
 void ListView::clear() {
     items_.clear();
     selected_ = -1;
+    if (native_handle() && parent()) {
+        parent()->recreate_control(*this);
+    }
 }
 
 void ListView::on_selection_changed(std::function<void(int)> cb) {
@@ -50,4 +59,3 @@ void ListView::on_selection_changed(std::function<void(int)> cb) {
 }
 
 } // namespace hydrogen
-

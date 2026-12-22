@@ -66,9 +66,9 @@ LRESULT CALLBACK hydrogen_wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
     Window* win = nullptr;
     if (msg == WM_NCCREATE) {
         CREATESTRUCTW* cs = reinterpret_cast<CREATESTRUCTW*>(lParam);
-    win = static_cast<Window*>(cs->lpCreateParams);
-    SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(win));
-    return DefWindowProcW(hwnd, msg, wParam, lParam);
+        win = static_cast<Window*>(cs->lpCreateParams);
+        SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(win));
+        return DefWindowProcW(hwnd, msg, wParam, lParam);
     }
 
     win = reinterpret_cast<Window*>(
@@ -93,14 +93,23 @@ LRESULT Window::handle_message(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam
                     if (auto* b = dynamic_cast<Button*>(w)) {
                         if (b->click_handler_) b->click_handler_();
                     } else if (auto* c = dynamic_cast<Checkbox*>(w)) {
-                        c->set_checked(!c->is_checked());
-                        if (c->change_handler_) c->change_handler_(c->is_checked());
+                        // BS_AUTOCHECKBOX already toggled the state; read it back.
+                        LRESULT state = SendMessageW(ctrl, BM_GETCHECK, 0, 0);
+                        bool checked = (state == BST_CHECKED);
+                        c->set_checked(checked);
+                        if (c->change_handler_) c->change_handler_(checked);
                     }
                 } else if (notify == EN_CHANGE) {
                     if (auto* t = dynamic_cast<TextInput*>(w)) {
                         std::string native_text = win32::get_edit_text(ctrl);
                         t->text_ = native_text;
                         if (t->change_handler_) t->change_handler_(native_text);
+                    }
+                } else if (notify == CBN_SELCHANGE) {
+                    if (auto* cb = dynamic_cast<ComboBox*>(w)) {
+                        int sel = (int)SendMessageW(ctrl, CB_GETCURSEL, 0, 0);
+                        cb->set_selected(sel);
+                        if (cb->change_handler_) cb->change_handler_(sel);
                     }
                 }
             }
@@ -111,13 +120,7 @@ LRESULT Window::handle_message(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam
             auto it = impl_->hwnd_map.find(hdr->hwndFrom);
             if (it != impl_->hwnd_map.end()) {
                 Widget* w = it->second;
-                if (auto* cb = dynamic_cast<ComboBox*>(w)) {
-                    if (hdr->code == CBN_SELCHANGE) {
-                        int sel = (int)SendMessageW(hdr->hwndFrom, CB_GETCURSEL, 0, 0);
-                        cb->set_selected(sel);
-                        if (cb->change_handler_) cb->change_handler_(sel);
-                    }
-                } else if (auto* tw = dynamic_cast<TabWidget*>(w)) {
+                if (auto* tw = dynamic_cast<TabWidget*>(w)) {
                     if (hdr->code == TCN_SELCHANGE) {
                         int sel = (int)SendMessageW(hdr->hwndFrom, TCM_GETCURSEL, 0, 0);
                         tw->current_ = sel;
@@ -410,8 +413,8 @@ void Window::create_native_control(Widget& widget) {
     } else if (auto* cb = dynamic_cast<ComboBox*>(&widget)) {
         hwnd = win32::make_combobox(impl_->hwnd, id);
         for (int i = 0; i < cb->item_count(); ++i) {
-            SendMessageW(hwnd, CB_ADDSTRING, 0,
-                         (LPARAM)win32::utf8_to_wide(cb->item_text((int)i)).c_str());
+            std::wstring witem = win32::utf8_to_wide(cb->item_text((int)i));
+            SendMessageW(hwnd, CB_ADDSTRING, 0, (LPARAM)witem.c_str());
         }
         if (cb->selected_index() >= 0) {
             SendMessageW(hwnd, CB_SETCURSEL, (WPARAM)cb->selected_index(), 0);
@@ -441,7 +444,8 @@ void Window::create_native_control(Widget& widget) {
         for (size_t i = 0; i < lv->columns_.size(); ++i) {
             LVCOLUMNW col{};
             col.mask = LVCF_TEXT | LVCF_WIDTH;
-            col.pszText = (LPWSTR)win32::utf8_to_wide(lv->columns_[i]).c_str();
+            std::wstring wcol = win32::utf8_to_wide(lv->columns_[i]);
+            col.pszText = (LPWSTR)wcol.c_str();
             col.cx = 100;
             SendMessageW(hwnd, LVM_INSERTCOLUMN, (WPARAM)i, (LPARAM)&col);
         }
@@ -450,15 +454,17 @@ void Window::create_native_control(Widget& widget) {
             it.mask = LVIF_TEXT;
             it.iItem = (int)i;
             it.iSubItem = 0;
-            it.pszText = (LPWSTR)win32::utf8_to_wide(lv->items_[i].columns.empty()
-                ? std::string() : lv->items_[i].columns[0]).c_str();
+            std::wstring witem = win32::utf8_to_wide(lv->items_[i].columns.empty()
+                ? std::string() : lv->items_[i].columns[0]);
+            it.pszText = (LPWSTR)witem.c_str();
             SendMessageW(hwnd, LVM_INSERTITEM, 0, (LPARAM)&it);
             for (size_t s = 1; s < lv->items_[i].columns.size(); ++s) {
                 LVITEMW sub{};
                 sub.mask = LVIF_TEXT;
                 sub.iItem = (int)i;
                 sub.iSubItem = (int)s;
-                sub.pszText = (LPWSTR)win32::utf8_to_wide(lv->items_[i].columns[s]).c_str();
+                std::wstring wsub = win32::utf8_to_wide(lv->items_[i].columns[s]);
+                sub.pszText = (LPWSTR)wsub.c_str();
                 SendMessageW(hwnd, LVM_SETITEM, 0, (LPARAM)&sub);
             }
         }
@@ -553,7 +559,3 @@ void Window::create_window() {
 }
 
 } // namespace hydrogen
-
-
-
-

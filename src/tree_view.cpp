@@ -28,6 +28,9 @@ int TreeView::add_node(const std::string& text, int parent_id) {
     node.parent_id = parent_id;
     node.id = (int)nodes_.size() + 1;
     nodes_.push_back(node);
+    if (native_handle() && parent()) {
+        parent()->recreate_control(*this);
+    }
     return node.id;
 }
 
@@ -53,6 +56,9 @@ bool TreeView::is_expanded(int id) const {
 void TreeView::clear() {
     nodes_.clear();
     selected_id_ = -1;
+    if (native_handle() && parent()) {
+        parent()->recreate_control(*this);
+    }
 }
 
 void TreeView::on_selection_changed(std::function<void(int)> cb) {
@@ -60,4 +66,3 @@ void TreeView::on_selection_changed(std::function<void(int)> cb) {
 }
 
 } // namespace hydrogen
-

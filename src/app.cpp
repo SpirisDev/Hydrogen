@@ -34,6 +34,10 @@ public:
 
 App::App() : impl_(std::make_unique<Impl>()) {
     impl_->instance = GetModuleHandleW(nullptr);
+    // Enable per-monitor DPI awareness (Windows 10+), with fallback.
+    if (!SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2)) {
+        SetProcessDPIAware();
+    }
     win32::init_common_controls();
 }
 
@@ -57,8 +61,10 @@ int App::run(Window& main_window) {
             impl_->exit_code = 1;
             break;
         }
-        TranslateMessage(&msg);
-        DispatchMessageW(&msg);
+        if (!IsDialogMessage(msg.hwnd, &msg)) {
+            TranslateMessage(&msg);
+            DispatchMessageW(&msg);
+        }
     }
 
     log("Hydrogen application exiting with code " +
@@ -81,7 +87,3 @@ const std::string& App::version() const { return impl_->version; }
 Window* App::main_window() { return impl_->main_window; }
 
 } // namespace hydrogen
-
-
-
-
